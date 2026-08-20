@@ -1,0 +1,48 @@
+name: Pipeline CI/CD Basico
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  ci-cd:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Ejecutar pruebas unitarias
+        run: npm test
+
+      - name: Ejecutar aplicacion
+        run: npm start
+
+      - name: Crear carpeta staging
+        run: mkdir -p staging
+
+      - name: Copiar archivos a staging
+        run: |
+          cp index.js package.json staging/
+          cp -r src staging/
+
+      - name: Probar aplicacion desde staging
+        run: node staging/index.js
+
+      - name: Mostrar contenido de staging
+        run: ls -R staging
